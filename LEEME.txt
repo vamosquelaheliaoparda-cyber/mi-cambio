@@ -1,0 +1,8 @@
+MI CAMBIO
+
+Esta es una aplicación web instalable (PWA), no un APK nativo.
+Para instalarla en Android necesita estar publicada en una dirección HTTPS. Después abre esa dirección en Chrome y elige ⋮ > Instalar aplicación (o Añadir a pantalla de inicio).
+
+Los registros se guardan en el navegador de ese dispositivo. Usa «Exportar copia de seguridad» para guardar tus datos.
+
+Para publicar gratis puedes usar GitHub Pages: crea un repositorio, sube el contenido de esta carpeta y activa Settings > Pages > Deploy from a branch > main / root.

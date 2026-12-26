@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#fff0e8"><link rel="manifest" href="manifest.webmanifest"><title>Mi Cambio</title>
+<style>
+:root{--pink:#ff8e83;--cream:#fff8f1;--ink:#493b38;--green:#a8c9a0}*{box-sizing:border-box}body{margin:0;background:var(--cream);color:var(--ink);font:16px system-ui}header{background:#ffe5dc;padding:22px 18px;border-radius:0 0 26px 26px}h1{margin:0;font-size:28px}header p{margin:6px 0}.dog{font-size:52px;float:right}main{max-width:680px;margin:auto;padding:16px}.card{background:white;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 3px 14px #493b3810}h2{font-size:19px;margin:0 0 12px}label{display:block;font-size:14px;margin:9px 0 4px}input,select,button{font:inherit;border-radius:12px;padding:11px;border:1px solid #e8dcd5;width:100%;background:white;color:var(--ink)}button{background:var(--pink);border:0;font-weight:700;margin-top:10px}button.secondary{background:#e8f1e4} .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#fff2eb;border-radius:14px;padding:12px}.stat b{font-size:23px;display:block}.small{font-size:13px;color:#786b66}ul{padding-left:20px}#entries p{border-bottom:1px solid #eee;padding-bottom:8px}.tabs{display:flex;gap:8px;flex-wrap:wrap}.tabs button{width:auto;padding:8px 12px}.hidden{display:none}
+</style></head><body>
+<header><span class="dog">🐶</span><h1>Mi Cambio</h1><p>Pequeños pasos, grandes cambios 💛</p></header>
+<main>
+<section class="card"><h2>Tu día de hoy</h2><div class="grid"><div class="stat"><span class="small">Agua</span><b id="water">0 / 8</b><button class="secondary" onclick="addWater()">＋ Vaso</button></div><div class="stat"><span class="small">Actividad</span><b id="activity">0 min</b><span class="small">registrados hoy</span></div></div></section>
+<section class="card"><h2>Registrar comida</h2><label>Comida</label><select id="meal"><option>Desayuno</option><option>Media mañana</option><option>Comida</option><option>Merienda</option><option>Cena</option></select><label>Qué has comido</label><input id="food" placeholder="Ej. yogur, fruta y tostada"><button onclick="saveMeal()">Guardar comida</button></section>
+<section class="card"><h2>Registrar ejercicio</h2><label>Actividad</label><input id="sport" placeholder="Ej. caminar, bici, fuerza"><label>Duración (minutos)</label><input id="mins" type="number" min="1" placeholder="30"><button onclick="saveSport()">Guardar actividad</button></section>
+<section class="card"><h2>Tu seguimiento</h2><div class="grid"><div><label>Peso (kg)</label><input id="weight" type="number" step=".1" placeholder="Ej. 70.5"></div><div><label>Cintura (cm)</label><input id="waist" type="number" step=".1" placeholder="Opcional"></div></div><button onclick="saveMeasure()">Guardar medidas</button></section>
+<section class="card"><h2>Lo que llevas registrado</h2><div id="entries" class="small">Todavía no hay registros.</div><button class="secondary" onclick="backup()">Exportar copia de seguridad</button></section>
+<p class="small">Tus datos se guardan en este navegador y dispositivo. Exporta una copia de vez en cuando.</p>
+</main>
+<script>
+const key='miCambioData';let d=JSON.parse(localStorage.getItem(key)||'{"water":{},"entries":[]}');
+const today=new Date().toISOString().slice(0,10);function persist(){localStorage.setItem(key,JSON.stringify(d));render()}
+function addWater(){d.water[today]=(d.water[today]||0)+1;persist()}
+function saveMeal(){let v=document.querySelector('#food').value.trim();if(!v)return;d.entries.unshift({date:today,type:document.querySelector('#meal').value,text:v});document.querySelector('#food').value='';persist()}
+function saveSport(){let v=document.querySelector('#sport').value.trim(),m=Number(document.querySelector('#mins').value);if(!v||m<1)return;d.entries.unshift({date:today,type:'Ejercicio',text:v+' · '+m+' min',mins:m});document.querySelector('#sport').value='';document.querySelector('#mins').value='';persist()}
+function saveMeasure(){let w=document.querySelector('#weight').value,c=document.querySelector('#waist').value;if(!w&&!c)return;d.entries.unshift({date:today,type:'Medidas',text:(w?'Peso '+w+' kg':'')+(c?' · Cintura '+c+' cm':'')});persist()}
+function backup(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.href=u;a.download='mi-cambio-copia.json';a.click();URL.revokeObjectURL(u)}
+function render(){document.querySelector('#water').textContent=(d.water[today]||0)+' / 8';let mins=d.entries.filter(x=>x.date===today).reduce((s,x)=>s+(x.mins||0),0);document.querySelector('#activity').textContent=mins+' min';document.querySelector('#entries').innerHTML=d.entries.length?d.entries.slice(0,12).map(x=>'<p><b>'+x.type+'</b> · '+x.date+'<br>'+x.text+'</p>').join(''):'Todavía no hay registros.'}
+render();if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');
+</script></body></html>
